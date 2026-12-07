@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gửi em 💌</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #ffe3ec 0%, #ffc2d1 45%, #ffb3c6 100%);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ---------- Tim bay nền ---------- */
+  .bg-heart {
+    position: fixed;
+    bottom: -60px;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    animation: floatUp linear forwards;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg);      opacity: 0; }
+    10%  { opacity: .9; }
+    90%  { opacity: .7; }
+    100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ---------- Card ---------- */
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    padding: 36px 28px 30px;
+    text-align: center;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, .95);
+    box-shadow: 0 20px 60px rgba(255, 60, 120, .35), inset 0 1px 0 #fff;
+    animation: pop .7s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  @keyframes pop {
+    from { transform: scale(.8) translateY(20px); opacity: 0; }
+    to   { transform: scale(1)  translateY(0);    opacity: 1; }
+  }
+
+  .face {
+    display: block;
+    font-size: 74px;
+    line-height: 1;
+    margin-bottom: 14px;
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  h1 {
+    font-size: 25px;
+    color: #d81b60;
+    margin-bottom: 12px;
+    letter-spacing: -.3px;
+  }
+
+  .msg {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #7a4459;
+    margin-bottom: 4px;
+  }
+
+  .hint {
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: #b07a8e;
+    font-style: italic;
+  }
+
+  /* ---------- Nút ---------- */
+  .buttons {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 26px;
+    min-height: 52px;
+  }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 700;
+    padding: 14px 26px;
+    border-radius: 999px;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .btn-yes {
+    color: #fff;
+    background: linear-gradient(135deg, #ff5c8a, #ff2d6f);
+    box-shadow: 0 10px 24px rgba(255, 45, 111, .45);
+    transform: scale(var(--g, 1));
+    transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s;
+  }
+  .btn-yes:hover { transform: scale(calc(var(--g, 1) * 1.06)); }
+  .btn-yes:active { box-shadow: 0 6px 14px rgba(255, 45, 111, .5); }
+
+  .btn-no {
+    color: #c2185b;
+    background: #fff;
+    border: 2px solid #ffb3c6;
+    transform: scale(var(--s, 1));
+    transition: left .28s ease, top .28s ease, transform .25s ease, opacity .3s;
+  }
+
+  /* ---------- Màn hình tha lỗi ---------- */
+  .voucher {
+    margin-top: 22px;
+    padding: 18px 20px;
+    text-align: left;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff5f8, #ffe9f0);
+    border: 2px dashed #ff9ebb;
+  }
+  .voucher-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #d81b60;
+    margin-bottom: 10px;
+  }
+  .voucher ul { list-style: none; }
+  .voucher li {
+    font-size: 14.5px;
+    color: #7a4459;
+    padding: 5px 0 5px 22px;
+    position: relative;
+  }
+  .voucher li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #ff2d6f;
+    font-weight: 900;
+  }
+
+  /* ---------- Hiệu ứng bung tim ---------- */
+  .burst {
+    position: fixed;
+    z-index: 99;
+    pointer-events: none;
+    animation: burst 1.5s ease-out forwards;
+  }
+  @keyframes burst {
+    0%   { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 1; }
+    70%  { opacity: 1; }
+    100% {
+      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+                 scale(1.3) rotate(360deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <span class="face" id="face">🥺</span>
+  <h1>Anh xin lỗi em…</h1>
+  <p class="msg" id="msg">
+    Anh biết mình sai rồi. Em đừng giận anh nữa nhé,<br>
+    tội nghiệp anh lắm 🥹
+  </p>
+
+  <div class="buttons" id="buttons">
+    <button class="btn btn-yes" id="yesBtn">Tha lỗi cho anh 💗</button>
+    <button class="btn btn-no" id="noBtn">Không</button>
+  </div>
+
+  <p class="hint">P/s: Bấm nút màu hằm đi em 😚</p>
+</div>
+
+<script>
+/* ================== TIM BAY NỀN ================== */
+const BG_EMOJI = ['💖','💕','💗','🌸','💝','✨','🩷','💞'];
+
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'bg-heart';
+  h.textContent = BG_EMOJI[Math.floor(Math.random() * BG_EMOJI.length)];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = (14 + Math.random() * 26) + 'px';
+  h.style.animationDuration = (7 + Math.random() * 7) + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 16000);
+}
+setInterval(spawnHeart, 550);
+for (let i = 0; i < 10; i++) setTimeout(spawnHeart, i * 200);
+
+/* ================== NÚT "KHÔNG" CHẠY TRỐN ================== */
+const noBtn  = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const face   = document.getElementById('face');
+const card   = document.getElementById('card');
+
+const NO_TEXTS = [
+  'Không',
+  'Hông chịu 🙅',
+  'Vẫn còn giận 😤',
+  'Để suy nghĩ đã 🤔',
+  'Hông dỗi nữa đâu 😳',
+  'Mơ đi 🥺',
+  'Thôi được rồi 😌'
+];
+const FACES = ['🥺', '😢', '🙏', '😣', '🥹', '😳'];
+
+let count = 0;
+
+function escapeNo() {
+  count++;
+
+  // Đổi chữ + mặt
+  const idx = Math.min(count, NO_TEXTS.length - 1);
+  noBtn.textContent = NO_TEXTS[idx];
+  face.textContent  = FACES[Math.min(count, FACES.length - 1)];
+
+  // Nút "Có" to dần lên
+  yesBtn.style.setProperty('--g', 1 + count * 0.09);
+
+  // Đủ 5 lần thì nút "Không" biến thành nút đồng ý
+  if (count >= 6) {
+    noBtn.textContent = 'Thôi được rồi 😌';
+    noBtn.onclick = forgive;
+    noBtn.onmouseenter = null;
+    noBtn.style.position = '';
+    noBtn.style.left = '';
+    noBtn.style.top = '';
+    noBtn.style.setProperty('--s', 1);
+    return;
+  }
+
+  // Nhảy sang vị trí ngẫu nhiên
+  const pad = 16;
+  const w = noBtn.offsetWidth;
+  const h = noBtn.offsetHeight;
+  const x = Math.random() * (window.innerWidth  - w - pad * 2) + pad;
+  const y = Math.random() * (window.innerHeight - h - pad * 2) + pad;
+
+  noBtn.style.position = 'fixed';
+  noBtn.style.left = x + 'px';
+  noBtn.style.top  = y + 'px';
+  noBtn.style.setProperty('--s', Math.max(0.45, 1 - count * 0.11));
+}
+
+noBtn.addEventListener('mouseenter', escapeNo);
+noBtn.addEventListener('click', (e) => { e.preventDefault(); escapeNo(); });
+noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); escapeNo(); }, { passive: false });
+
+/* ================== BUNG TIM ================== */
+function burstHearts() {
+  const EMOJI = ['💖','💕','💗','❤️','🌸','💞','🩷','✨','💘','🎉'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'burst';
+    el.textContent = EMOJI[Math.floor(Math.random() * EMOJI.length)];
+
+    const angle = Math.random() * Math.PI * 2;
+    const dist  = 140 + Math.random() * 480;
+
+    el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    el.style.left = '50%';
+    el.style.top  = '50%';
+    el.style.fontSize = (16 + Math.random() * 28) + 'px';
+    el.style.animationDelay = (Math.random() * 0.25) + 's';
+
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+
+/* ================== THA LỖI ================== */
+function forgive() {
+  burstHearts();
+  navigator.vibrate && navigator.vibrate([40, 60, 40, 60, 120]);
+
+  card.innerHTML = `
+    <span class="face">🥰</span>
+    <h1>Yêu em nhất trên đời!</h1>
+    <p class="msg">
+      Cảm ơn em vì đã rộng lượng với anh 💗<br>
+      Anh hứa sẽ không để em phải buồn nữa đâu.
+    </p>
+
+    <div class="voucher">
+      <div class="voucher-title">🎟️ Phiếu đổi quà (không hết hạn)</div>
+      <ul>
+        <li>Trà chanh con cá full topping</li>
+        <li>Đi ăn dô li bee</li>
+        <li>1 nụ hôn kiểu lốc xoáy</li>
+        <li>1 nụ hôn kiểu pháp nồng cháy</li>
+        <li>Và 1000 lần "anh yêu em"</li>
+      </ul>
+    </div>
+
+    <p class="hint">Chụp màn hình lại làm bằng chứng nha 😚</p>
+  `;
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'pop .7s cubic-bezier(.34, 1.56, .64, 1)';
+}
+
+yesBtn.addEventListener('click', forgive);
+</script>
+</body>
+</html>
