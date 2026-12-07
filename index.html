@@ -303,7 +303,7 @@ function escapeNo(e) {
   yesBtn.style.setProperty('--g', Math.min(1.25, 1 + count * 0.07));
 
   // Đủ 5 lần thì đầu hàng
-  if (count >= 5) {
+  if (count >= 6) {
     returnNoToCard();
     noBtn.textContent = 'Thôi được rồi 😌';
     noBtn.onclick = forgive;
