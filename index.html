@@ -2,20 +2,24 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Gửi em 💌</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+  html, body { min-height: 100%; }
+
   body {
-    min-height: 100vh;
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: flex-start;          /* kết hợp margin-block:auto bên dưới để vừa center vừa scroll được */
+    min-height: 100vh;
+    min-height: 100dvh;
     padding: 20px;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     background: linear-gradient(135deg, #ffe3ec 0%, #ffc2d1 45%, #ffb3c6 100%);
-    overflow: hidden;
+    background-attachment: fixed;
+    overflow-x: hidden;               /* chỉ chặn tràn ngang, cho phép scroll dọc */
     position: relative;
   }
 
@@ -39,17 +43,20 @@
   .card {
     position: relative;
     z-index: 2;
+    margin-block: auto;               /* auto margin dọc => center nhưng vẫn scroll được khi tràn */
     width: 100%;
     max-width: 440px;
     padding: 36px 28px 30px;
     text-align: center;
     border-radius: 28px;
-    background: rgba(255, 255, 255, .78);
+    background: rgba(255, 255, 255, .82);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, .95);
     box-shadow: 0 20px 60px rgba(255, 60, 120, .35), inset 0 1px 0 #fff;
     animation: pop .7s cubic-bezier(.34, 1.56, .64, 1);
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   @keyframes pop {
     from { transform: scale(.8) translateY(20px); opacity: 0; }
@@ -73,6 +80,7 @@
     color: #d81b60;
     margin-bottom: 12px;
     letter-spacing: -.3px;
+    line-height: 1.25;
   }
 
   .msg {
@@ -97,7 +105,7 @@
     align-items: center;
     flex-wrap: wrap;
     margin-top: 26px;
-    min-height: 52px;
+    min-height: 56px;
   }
 
   .btn {
@@ -110,6 +118,7 @@
     border-radius: 999px;
     user-select: none;
     white-space: nowrap;
+    max-width: 100%;
   }
 
   .btn-yes {
@@ -151,6 +160,7 @@
     color: #7a4459;
     padding: 5px 0 5px 22px;
     position: relative;
+    line-height: 1.45;
   }
   .voucher li::before {
     content: '✓';
@@ -176,6 +186,17 @@
       opacity: 0;
     }
   }
+
+  /* ---------- Mobile nhỏ ---------- */
+  @media (max-width: 400px) {
+    body { padding: 14px; }
+    .card { padding: 28px 18px 24px; border-radius: 22px; }
+    .face { font-size: 60px; }
+    h1 { font-size: 21px; }
+    .msg { font-size: 15px; }
+    .btn { font-size: 15px; padding: 12px 20px; }
+    .voucher { padding: 16px 16px; }
+  }
 </style>
 </head>
 <body>
@@ -193,7 +214,7 @@
     <button class="btn btn-no" id="noBtn">Không</button>
   </div>
 
-  <p class="hint">P/s: Bấm nút màu hằm đi em 😚</p>
+  <p class="hint">P/s: Bấm nút màu hồng đi em 😚</p>
 </div>
 
 <script>
@@ -218,6 +239,7 @@ const noBtn  = document.getElementById('noBtn');
 const yesBtn = document.getElementById('yesBtn');
 const face   = document.getElementById('face');
 const card   = document.getElementById('card');
+const buttons = document.getElementById('buttons');
 
 const NO_TEXTS = [
   'Không',
@@ -226,51 +248,93 @@ const NO_TEXTS = [
   'Để suy nghĩ đã 🤔',
   'Hông dỗi nữa đâu 😳',
   'Mơ đi 🥺',
-  'Thôi được rồi 😌'
+  'Thôi được rồi 😌',
 ];
 const FACES = ['🥺', '😢', '🙏', '😣', '🥹', '😳'];
 
 let count = 0;
+let escaped = false;
 
-function escapeNo() {
+/* Đưa nút về lại trong card */
+function returnNoToCard() {
+  noBtn.style.position = '';
+  noBtn.style.left = '';
+  noBtn.style.top = '';
+  noBtn.style.margin = '';
+  noBtn.style.zIndex = '';
+  noBtn.style.removeProperty('--s');
+  if (noBtn.parentElement !== buttons) buttons.appendChild(noBtn);
+  escaped = false;
+}
+
+/* Đảm bảo nút luôn nằm trong viewport */
+function placeNoBtnInViewport() {
+  const pad = 12;
+  const w = noBtn.offsetWidth;
+  const h = noBtn.offsetHeight;
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+
+  // nếu nút rộng hơn màn hình thì thu nhỏ font cho vừa
+  if (w > vw - pad * 2) {
+    noBtn.style.fontSize = '13px';
+    noBtn.style.padding = '10px 14px';
+  }
+
+  const ww = noBtn.offsetWidth;
+  const hh = noBtn.offsetHeight;
+  const maxX = Math.max(pad, vw - ww - pad);
+  const maxY = Math.max(pad, vh - hh - pad);
+
+  const x = Math.random() * (maxX - pad) + pad;
+  const y = Math.random() * (maxY - pad) + pad;
+
+  noBtn.style.left = x + 'px';
+  noBtn.style.top  = y + 'px';
+}
+
+function escapeNo(e) {
+  if (e) e.preventDefault();
   count++;
 
-  // Đổi chữ + mặt
   const idx = Math.min(count, NO_TEXTS.length - 1);
   noBtn.textContent = NO_TEXTS[idx];
   face.textContent  = FACES[Math.min(count, FACES.length - 1)];
+  yesBtn.style.setProperty('--g', Math.min(1.25, 1 + count * 0.07));
 
-  // Nút "Có" to dần lên
-  yesBtn.style.setProperty('--g', 1 + count * 0.09);
-
-  // Đủ 5 lần thì nút "Không" biến thành nút đồng ý
-  if (count >= 6) {
+  // Đủ 5 lần thì đầu hàng
+  if (count >= 5) {
+    returnNoToCard();
     noBtn.textContent = 'Thôi được rồi 😌';
     noBtn.onclick = forgive;
     noBtn.onmouseenter = null;
-    noBtn.style.position = '';
-    noBtn.style.left = '';
-    noBtn.style.top = '';
-    noBtn.style.setProperty('--s', 1);
+    noBtn.ontouchstart = null;
     return;
   }
 
-  // Nhảy sang vị trí ngẫu nhiên
-  const pad = 16;
-  const w = noBtn.offsetWidth;
-  const h = noBtn.offsetHeight;
-  const x = Math.random() * (window.innerWidth  - w - pad * 2) + pad;
-  const y = Math.random() * (window.innerHeight - h - pad * 2) + pad;
+  // Bắt buộc đưa ra body để position:fixed tính theo viewport
+  // (vì .card có backdrop-filter tạo containing block)
+  if (!escaped) {
+    document.body.appendChild(noBtn);
+    noBtn.style.position = 'fixed';
+    noBtn.style.margin = '0';
+    noBtn.style.zIndex = '60';
+    noBtn.style.setProperty('--s', 1);
+    escaped = true;
+  }
 
-  noBtn.style.position = 'fixed';
-  noBtn.style.left = x + 'px';
-  noBtn.style.top  = y + 'px';
-  noBtn.style.setProperty('--s', Math.max(0.45, 1 - count * 0.11));
+  noBtn.style.setProperty('--s', Math.max(0.55, 1 - count * 0.09));
+  placeNoBtnInViewport();
 }
 
 noBtn.addEventListener('mouseenter', escapeNo);
-noBtn.addEventListener('click', (e) => { e.preventDefault(); escapeNo(); });
-noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); escapeNo(); }, { passive: false });
+noBtn.addEventListener('click', escapeNo);
+noBtn.addEventListener('touchstart', escapeNo, { passive: false });
+
+/* Khi resize (xoay máy / bàn phím bật) thì kéo nút vào lại */
+window.addEventListener('resize', () => {
+  if (escaped) placeNoBtnInViewport();
+});
 
 /* ================== BUNG TIM ================== */
 function burstHearts() {
@@ -297,6 +361,9 @@ function burstHearts() {
 
 /* ================== THA LỖI ================== */
 function forgive() {
+  // dọn nút "Không" nếu nó đang lơ lửng trong body
+  if (escaped && noBtn.parentElement === document.body) noBtn.remove();
+
   burstHearts();
   navigator.vibrate && navigator.vibrate([40, 60, 40, 60, 120]);
 
